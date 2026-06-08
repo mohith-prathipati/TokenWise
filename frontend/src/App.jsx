@@ -1,6 +1,31 @@
 import { useState } from "react";
 import axios from "axios";
 
+function MetricCard({ title, value }) {
+  return (
+    <div className="
+      bg-white/5
+      backdrop-blur-xl
+      border
+      border-white/10
+      rounded-2xl
+      p-5
+      transition-all
+      duration-300
+      hover:border-orange-500/30
+      hover:scale-[1.02]
+    ">
+      <p className="text-zinc-400 text-sm">
+        {title}
+      </p>
+
+      <h3 className="text-3xl font-bold mt-2 text-orange-400">
+        {value}
+      </h3>
+    </div>
+  );
+}
+
 function App() {
   const [content, setContent] = useState("");
   const [inputType, setInputType] = useState("prompt");
@@ -37,22 +62,59 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      <div className="max-w-7xl mx-auto px-6 py-10">
+    <div className="min-h-screen bg-black text-white relative overflow-hidden">
+
+      {/* Background Glow */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-20 left-20 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-20 w-96 h-96 bg-orange-400/10 rounded-full blur-3xl" />
+      </div>
+
+      <div className="relative max-w-7xl mx-auto px-6 py-10">
 
         {/* Hero */}
         <div className="text-center mb-12">
-          <h1 className="text-6xl font-bold mb-4">
-            TokenWise
+
+          <div className="
+            inline-flex
+            items-center
+            gap-2
+            px-4
+            py-2
+            rounded-full
+            bg-orange-500/10
+            border
+            border-orange-500/20
+            text-orange-400
+            text-sm
+            mb-6
+          ">
+            AI Input Optimization Platform
+          </div>
+
+          <h1 className="text-7xl font-bold tracking-tight mb-4">
+            Token
+            <span className="text-orange-500">
+              Wise
+            </span>
           </h1>
 
-          <p className="text-slate-400 text-xl">
-            Optimize AI Inputs. Reduce Tokens. Lower Costs.
+          <p className="text-zinc-400 text-xl max-w-2xl mx-auto">
+            Optimize AI inputs before they reach LLMs.
+            Reduce tokens. Lower costs. Improve efficiency.
           </p>
         </div>
 
         {/* Input Card */}
-        <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800">
+        <div className="
+          bg-white/5
+          backdrop-blur-xl
+          rounded-3xl
+          p-6
+          border
+          border-white/10
+          shadow-2xl
+        ">
 
           <div className="flex gap-4 mb-4">
 
@@ -61,7 +123,15 @@ function App() {
               onChange={(e) =>
                 setInputType(e.target.value)
               }
-              className="bg-slate-800 border border-slate-700 rounded-lg px-4 py-2"
+              className="
+                bg-black/40
+                border
+                border-white/10
+                rounded-xl
+                px-4
+                py-3
+                text-white
+              "
             >
               <option value="prompt">
                 Prompt
@@ -80,13 +150,37 @@ function App() {
               setContent(e.target.value)
             }
             placeholder={`Paste your ${inputType} here...`}
-            className="w-full h-56 bg-slate-950 border border-slate-700 rounded-xl p-4 resize-none"
+            className="
+              w-full
+              h-56
+              bg-black/40
+              border
+              border-white/10
+              rounded-2xl
+              p-4
+              resize-none
+              text-white
+              focus:outline-none
+              focus:border-orange-500/50
+            "
           />
 
           <button
             onClick={optimizeContent}
             disabled={loading}
-            className="mt-5 bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-xl font-semibold"
+            className="
+              mt-5
+              bg-orange-500
+              hover:bg-orange-600
+              px-6
+              py-3
+              rounded-xl
+              font-semibold
+              transition-all
+              duration-300
+              shadow-lg
+              shadow-orange-500/20
+            "
           >
             {loading
               ? "Optimizing..."
@@ -101,27 +195,27 @@ function App() {
             <div className="grid md:grid-cols-6 gap-4 mt-8">
 
               <MetricCard
-                title="Original Tokens"
+                title="Original"
                 value={result.original_tokens}
               />
 
               <MetricCard
-                title="Optimized Tokens"
+                title="Optimized"
                 value={result.optimized_tokens}
               />
 
               <MetricCard
-                title="Tokens Saved"
+                title="Saved"
                 value={result.tokens_saved}
               />
 
               <MetricCard
-                title="Reduction %"
+                title="Reduction"
                 value={`${result.reduction_percentage}%`}
               />
 
               <MetricCard
-                title="Efficiency"
+                title="Score"
                 value={result.efficiency_score}
               />
 
@@ -132,38 +226,86 @@ function App() {
 
             </div>
 
-            {/* Before After */}
+            {/* Results */}
             <div className="grid md:grid-cols-2 gap-6 mt-8">
 
-              <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+              <div className="
+                bg-white/5
+                backdrop-blur-xl
+                p-6
+                rounded-3xl
+                border
+                border-white/10
+              ">
 
-                <h2 className="font-semibold text-lg mb-4">
-                  Original
-                </h2>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+
+                  <h2 className="font-semibold text-lg">
+                    Original Input
+                  </h2>
+                </div>
 
                 <textarea
                   readOnly
                   value={result.original_content}
-                  className="w-full h-80 bg-slate-950 border border-slate-700 rounded-xl p-4 resize-none"
+                  className="
+                    w-full
+                    h-80
+                    bg-black/40
+                    border
+                    border-white/10
+                    rounded-2xl
+                    p-4
+                    resize-none
+                  "
                 />
 
               </div>
 
-              <div className="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+              <div className="
+                bg-white/5
+                backdrop-blur-xl
+                p-6
+                rounded-3xl
+                border
+                border-white/10
+              ">
 
-                <h2 className="font-semibold text-lg mb-4">
-                  Optimized
-                </h2>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+
+                  <h2 className="font-semibold text-lg">
+                    Optimized Output
+                  </h2>
+                </div>
 
                 <textarea
                   readOnly
                   value={result.optimized_content}
-                  className="w-full h-80 bg-slate-950 border border-slate-700 rounded-xl p-4 resize-none"
+                  className="
+                    w-full
+                    h-80
+                    bg-black/40
+                    border
+                    border-white/10
+                    rounded-2xl
+                    p-4
+                    resize-none
+                  "
                 />
 
                 <button
                   onClick={copyContent}
-                  className="mt-4 bg-green-600 hover:bg-green-700 px-5 py-2 rounded-lg"
+                  className="
+                    mt-4
+                    bg-orange-500
+                    hover:bg-orange-600
+                    px-5
+                    py-2
+                    rounded-xl
+                    font-medium
+                  "
                 >
                   Copy Result
                 </button>
@@ -173,21 +315,8 @@ function App() {
             </div>
           </>
         )}
+
       </div>
-    </div>
-  );
-}
-
-function MetricCard({ title, value }) {
-  return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
-      <p className="text-slate-400 text-sm">
-        {title}
-      </p>
-
-      <h3 className="text-3xl font-bold mt-2">
-        {value}
-      </h3>
     </div>
   );
 }
