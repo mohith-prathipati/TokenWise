@@ -1,10 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from fastapi import UploadFile, File
+import os
 
-from optimizer import optimize_prompt
-from html_optimizer import optimize_html
-from token_counter import count_tokens
+from optimizers.optimizer import optimize_prompt
+from optimizers.html_optimizer import optimize_html
+from optimizers.pdf_optimizer import optimize_pdf
+from utils.token_counter import count_tokens
 
 app = FastAPI(title="TokenWise API")
 
@@ -97,4 +100,28 @@ def optimize(data: OptimizeRequest):
         "reduction_percentage": reduction_percentage,
         "efficiency_score": efficiency_score,
         "grade": grade
+    }
+    
+@app.post("/optimize-pdf")
+async def optimize_pdf_route(
+    file: UploadFile = File(...)
+):
+    
+    file_path = f"uploads/{file.filename}"
+
+    with open(file_path, "wb") as f:
+        f.write(await file.read())
+
+    markdown_content = optimize_pdf(
+        file_path
+    )
+
+    markdown_tokens = count_tokens(
+        markdown_content
+    )
+
+    return {
+        "file_name": file.filename,
+        "markdown_content": markdown_content,
+        "markdown_tokens": markdown_tokens
     }

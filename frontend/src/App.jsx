@@ -29,27 +29,64 @@ function MetricCard({ title, value }) {
 function App() {
   const [content, setContent] = useState("");
   const [inputType, setInputType] = useState("prompt");
+  const [pdfFile, setPdfFile] = useState(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const optimizeContent = async () => {
-    if (!content.trim()) return;
 
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/optimize",
-        {
-          content,
-          input_type: inputType,
-        }
-      );
 
-      setResult(response.data);
+      if (inputType === "pdf") {
+
+        if (!pdfFile) {
+          alert("Please select a PDF");
+          setLoading(false);
+          return;
+        }
+
+        const formData = new FormData();
+
+        formData.append(
+          "file",
+          pdfFile
+        );
+
+        const response = await axios.post(
+          "http://127.0.0.1:8000/optimize-pdf",
+          formData
+        );
+
+        setResult({
+          pdf: true,
+          ...response.data
+        });
+
+      } else {
+
+        if (!content.trim()) {
+          setLoading(false);
+          return;
+        }
+
+        const response = await axios.post(
+          "http://127.0.0.1:8000/optimize",
+          {
+            content,
+            input_type: inputType,
+          }
+        );
+
+        setResult(response.data);
+      }
+
     } catch (error) {
+
       console.error(error);
       alert("Optimization failed");
+
     }
 
     setLoading(false);
@@ -140,30 +177,52 @@ function App() {
               <option value="html">
                 HTML
               </option>
+
+              <option value="pdf">
+                PDF
+              </option>
             </select>
 
           </div>
 
-          <textarea
-            value={content}
-            onChange={(e) =>
-              setContent(e.target.value)
-            }
-            placeholder={`Paste your ${inputType} here...`}
-            className="
-              w-full
-              h-56
-              bg-black/40
-              border
-              border-white/10
-              rounded-2xl
-              p-4
-              resize-none
-              text-white
-              focus:outline-none
-              focus:border-orange-500/50
-            "
-          />
+          {inputType === "pdf" ? (
+            <input
+              type="file"
+              accept=".pdf"
+              onChange={(e) =>
+                setPdfFile(e.target.files[0])
+              }
+              className="
+                w-full
+                bg-black/40
+                border
+                border-white/10
+                rounded-2xl
+                p-4
+              "
+            />
+          ) : (
+            <textarea
+              value={content}
+              onChange={(e) =>
+                setContent(e.target.value)
+              }
+              placeholder={`Paste your ${inputType} here...`}
+              className="
+                w-full
+                h-56
+                bg-black/40
+                border
+                border-white/10
+                rounded-2xl
+                p-4
+                resize-none
+                text-white
+                focus:outline-none
+                focus:border-orange-500/50
+              "
+            />
+          )}
 
           <button
             onClick={optimizeContent}
@@ -189,7 +248,85 @@ function App() {
 
         </div>
 
-        {result && (
+        {result?.pdf && (
+          <div
+            className="
+              mt-8
+              bg-white/5
+              backdrop-blur-xl
+              p-6
+              rounded-3xl
+              border
+              border-white/10
+            "
+          >
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+
+              <h2 className="font-semibold text-lg">
+                PDF → Markdown
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4 mb-4">
+              <div className="bg-black/30 rounded-xl p-4">
+                <p className="text-zinc-400 text-sm">
+                  File Name
+                </p>
+
+                <p className="mt-1">
+                  {result.file_name}
+                </p>
+              </div>
+
+              <div className="bg-black/30 rounded-xl p-4">
+                <p className="text-zinc-400 text-sm">
+                  Markdown Tokens
+                </p>
+
+                <p className="mt-1">
+                  {result.markdown_tokens}
+                </p>
+              </div>
+            </div>
+
+            <textarea
+              readOnly
+              value={result.markdown_content}
+              className="
+                w-full
+                h-[500px]
+                bg-black/40
+                border
+                border-white/10
+                rounded-2xl
+                p-4
+                resize-none
+              "
+            />
+
+            <button
+              onClick={() =>
+                navigator.clipboard.writeText(
+                  result.markdown_content
+                )
+              }
+              className="
+                mt-4
+                bg-orange-500
+                hover:bg-orange-600
+                px-5
+                py-2
+                rounded-xl
+                font-medium
+              "
+            >
+              Copy Markdown
+            </button>
+          </div>
+        )}
+
+        {result && !result.pdf && (
           <>
             {/* Metrics */}
             <div className="grid md:grid-cols-6 gap-4 mt-8">
